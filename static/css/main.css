@@ -1,0 +1,229 @@
+:root {
+  --primary: #0B3C6F;
+  --secondary: #1976D2;
+  --surface: #FFFFFF;
+  --background: #F5F9FF;
+  --text: #17324D;
+  --input-background: #FFFFFF;
+  --input-border: #A9C8E8;
+  --button-hover: #082D52;
+}
+
+.stApp {
+  background: var(--background);
+  color: var(--text);
+}
+
+[data-testid="stMainBlockContainer"] {
+  max-width: 1180px;
+  padding-top: 2.5rem;
+  padding-bottom: 3rem;
+}
+
+[data-testid="stMain"] h1 {
+  color: var(--primary);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+[data-testid="stMain"] h2,
+[data-testid="stMain"] h3 {
+  color: var(--text);
+}
+
+.page-intro {
+  color: #617891;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 1.75rem;
+  max-width: 780px;
+}
+
+/* Form controls keep a light, high-contrast appearance regardless of the Streamlit theme. */
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p,
+[data-testid="stMain"] label,
+[data-testid="stMain"] .stTextInput label,
+[data-testid="stMain"] .stNumberInput label,
+[data-testid="stMain"] .stDateInput label {
+  color: var(--text) !important;
+  font-weight: 600;
+}
+
+[data-testid="stMain"] [data-baseweb="input"],
+[data-testid="stMain"] [data-baseweb="base-input"],
+[data-testid="stMain"] [data-baseweb="input"] > div,
+[data-testid="stMain"] [data-baseweb="base-input"] > div,
+[data-testid="stMain"] [data-baseweb="select"] > div {
+  background-color: var(--input-background) !important;
+  border-color: var(--input-border) !important;
+}
+
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"],
+[data-testid="stMain"] .stSelectbox div[data-baseweb="select"] > div,
+[data-testid="stMain"] .stSelectbox [role="combobox"] {
+  background-color: #FFFFFF !important;
+  border-color: var(--input-border) !important;
+}
+
+[data-testid="stMain"] .stSelectbox [role="combobox"],
+[data-testid="stMain"] .stSelectbox [data-baseweb="select"] input,
+[data-testid="stMain"] .stSelectbox [data-baseweb="select"] svg {
+  color: var(--text) !important;
+  fill: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+
+[data-testid="stMain"] .stDateInput [data-baseweb="input"],
+[data-testid="stMain"] .stDateInput [data-baseweb="base-input"],
+[data-testid="stMain"] .stDateInput [data-baseweb="input"] > div,
+[data-testid="stMain"] .stDateInput [data-baseweb="base-input"] > div {
+  background-color: #FFFFFF !important;
+  border-color: #A9C8E8 !important;
+}
+
+[data-testid="stMain"] .stTextInput input,
+[data-testid="stMain"] .stNumberInput input,
+[data-testid="stMain"] .stTextArea textarea,
+[data-testid="stMain"] .stSelectbox input,
+[data-testid="stMain"] [data-baseweb="select"] * {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+
+[data-testid="stMain"] .stDateInput input {
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+
+[data-testid="stMain"] input::placeholder,
+[data-testid="stMain"] textarea::placeholder {
+  color: #6B8199 !important;
+  opacity: 1;
+}
+
+[data-testid="stMain"] .stButton > button,
+[data-testid="stMain"] .stFormSubmitButton > button {
+  background-color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 8px;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+/* PDF keeps its primary appearance; secondary report downloads use the institutional button style. */
+[data-testid="stMain"] .stDownloadButton > button[kind="secondary"] {
+  background-color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  border-radius: 8px;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+[data-testid="stMain"] .stDownloadButton > button[kind="secondary"]:hover {
+  background-color: var(--button-hover) !important;
+  border-color: var(--button-hover) !important;
+  color: #FFFFFF !important;
+}
+
+[data-testid="stMain"] .stButton > button:hover,
+[data-testid="stMain"] .stFormSubmitButton > button:hover {
+  background-color: var(--button-hover) !important;
+  border-color: var(--button-hover) !important;
+  color: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] {
+  background: linear-gradient(180deg, var(--primary), #092E54);
+}
+
+[data-testid="stSidebar"] * {
+  color: #FFFFFF;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] a {
+  border-radius: 8px;
+  margin: 0.15rem 0.5rem;
+}
+
+.maturity-card {
+  background: var(--surface);
+  border: 1px solid #D7E5F5;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(11 60 111 / 8%);
+  padding: 1.25rem;
+}
+
+.workflow-step {
+  min-height: 178px;
+}
+
+.workflow-step p {
+  color: #617891;
+  line-height: 1.5;
+}
+
+.step-number {
+  align-items: center;
+  background: #E6F1FF;
+  border-radius: 50%;
+  color: var(--primary);
+  display: inline-flex;
+  font-weight: 700;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+[data-testid="stMain"] .stAlert {
+  border-radius: 10px;
+}
+
+[data-testid="stMain"] [data-testid="stExpander"] {
+  background: #FFFFFF;
+  border: 1px solid #D7E5F5;
+  border-radius: 10px;
+}
+
+[data-testid="stMain"] [data-testid="stDataFrame"] {
+  border: 1px solid #D7E5F5;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card-label {
+  color: var(--secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.maturity-card h3 {
+  color: var(--primary);
+  margin: 0.4rem 0;
+}
+
+@media (max-width: 768px) {
+  [data-testid="stMainBlockContainer"] {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  [data-testid="stMain"] h1 {
+    font-size: 2rem;
+  }
+
+  .maturity-card {
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .workflow-step {
+    min-height: auto;
+  }
+
+  [data-testid="stMain"] .stButton > button,
+  [data-testid="stMain"] .stFormSubmitButton > button {
+    width: 100%;
+  }
+}

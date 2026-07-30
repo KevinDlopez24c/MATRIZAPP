@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environments and secrets
+.venv/
+.env
+
+# Local database
+database/
+!database/.gitkeep
+
+# Streamlit
+.streamlit/secrets.toml
+streamlit-startup*.log
