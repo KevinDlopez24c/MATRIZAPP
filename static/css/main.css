@@ -58,6 +58,23 @@
   border-color: var(--input-border) !important;
 }
 
+/* Streamlit 1.60 uses dedicated root elements for text and numeric fields. */
+[data-testid="stMain"] [data-testid="stTextInputRootElement"],
+[data-testid="stMain"] [data-testid="stNumberInputContainer"],
+[data-testid="stMain"] [data-testid="stTextArea"] textarea,
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"] {
+  background-color: var(--input-background) !important;
+  border-color: var(--input-border) !important;
+  color: var(--text) !important;
+}
+
+[data-testid="stMain"] [data-testid="stTextInputRootElement"]:focus-within,
+[data-testid="stMain"] [data-testid="stNumberInputContainer"]:focus-within,
+[data-testid="stMain"] [data-testid="stTextAreaRootElement"]:focus-within {
+  border-color: var(--secondary) !important;
+  box-shadow: 0 0 0 1px var(--secondary);
+}
+
 [data-testid="stMain"] .stSelectbox div[data-baseweb="select"],
 [data-testid="stMain"] .stSelectbox div[data-baseweb="select"] > div,
 [data-testid="stMain"] .stSelectbox [role="combobox"] {
@@ -92,6 +109,15 @@
 
 [data-testid="stMain"] .stDateInput input {
   color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+}
+
+[data-testid="stMain"] [data-testid="stTextInputRootElement"] input,
+[data-testid="stMain"] [data-testid="stNumberInputContainer"] input,
+[data-testid="stMain"] [data-testid="stTextArea"] textarea {
+  background-color: transparent !important;
+  color: var(--text) !important;
+  caret-color: var(--text) !important;
   -webkit-text-fill-color: var(--text) !important;
 }
 
@@ -188,6 +214,23 @@
   border: 1px solid #D7E5F5;
   border-radius: 10px;
   overflow: hidden;
+}
+
+[data-testid="stMain"] [data-testid="stPlotlyChart"] {
+  background: #FFFFFF;
+  border: 1px solid #D7E5F5;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(11 60 111 / 8%);
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+/* Keep KPI labels unchanged while making their result values easier to read. */
+[data-testid="stMain"] [data-testid="stMetricValue"],
+[data-testid="stMain"] [data-testid="stMetricValue"] > div {
+  color: #082D52 !important;
+  font-weight: 750 !important;
+  -webkit-text-fill-color: #082D52 !important;
 }
 
 .card-label {

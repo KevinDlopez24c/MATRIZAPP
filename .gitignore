@@ -15,3 +15,5 @@ database/
 # Streamlit
 .streamlit/secrets.toml
 streamlit-startup*.log
+streamlit.stdout.log
+streamlit.stderr.log

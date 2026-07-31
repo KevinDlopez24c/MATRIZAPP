@@ -5,9 +5,9 @@ import streamlit as st
 from components.cards import render_empty_state
 from config.database import get_db, init_db
 from services.encuesta_service import list_evaluados
-from services.reporte_service import build_csv_report, build_report_data
-from utils.export_excel import generate_excel_report
-from utils.export_pdf import generate_pdf_report
+from services.reporte_service import build_consolidated_report_data, build_csv_report, build_report_data
+from utils.export_excel import generate_consolidated_excel_report, generate_excel_report
+from utils.export_pdf import generate_consolidated_pdf_report, generate_pdf_report
 from utils.helpers import load_css
 
 
@@ -17,6 +17,45 @@ def main() -> None:
     load_css()
     st.title("Reportes")
     st.caption("Descargue los resultados de una encuesta completa en PDF, Excel o CSV.")
+
+    st.subheader("Reporte general de la empresa")
+    try:
+        with get_db() as session:
+            consolidated = build_consolidated_report_data(session)
+    except ValueError as error:
+        st.info(str(error))
+    else:
+        first_metric, second_metric, third_metric = st.columns(3)
+        with first_metric:
+            st.metric("Nivel global", consolidated.global_level)
+        with second_metric:
+            st.metric("Puntaje global", f"{consolidated.global_score:.2f} / 5.00")
+        with third_metric:
+            st.metric("Participación", f"{consolidated.completed_participants} / {consolidated.total_participants}")
+        if consolidated.pending_participants:
+            st.warning(
+                f"El consolidado incluye solo encuestas completas. "
+                f"Hay {consolidated.pending_participants} evaluación(es) pendiente(s)."
+            )
+        general_pdf, general_excel = st.columns(2)
+        with general_pdf:
+            st.download_button(
+                "Descargar reporte general PDF",
+                data=generate_consolidated_pdf_report(consolidated),
+                file_name="reporte_general_madurez_empresa.pdf",
+                mime="application/pdf",
+                type="primary",
+            )
+        with general_excel:
+            st.download_button(
+                "Descargar reporte general Excel",
+                data=generate_consolidated_excel_report(consolidated),
+                file_name="reporte_general_madurez_empresa.xlsx",
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            )
+
+    st.divider()
+    st.subheader("Reportes individuales")
 
     with get_db() as session:
         evaluados = list_evaluados(session)

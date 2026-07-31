@@ -32,8 +32,10 @@ def create_maturity_radar(domains: tuple[DomainDashboardItem, ...]) -> go.Figure
         ]
     )
     figure.update_layout(
+        template="plotly_white",
         margin={"l": 40, "r": 40, "t": 40, "b": 40},
         paper_bgcolor=CHART_BACKGROUND,
+        plot_bgcolor=CHART_BACKGROUND,
         font={"color": CHART_TEXT},
         polar={
             "bgcolor": CHART_BACKGROUND,
@@ -71,6 +73,7 @@ def create_domain_bar_chart(
         annotation_position="top left",
     )
     figure.update_layout(
+        template="plotly_white",
         yaxis={"range": [0, 5], "title": "Puntaje de madurez"},
         xaxis={"title": None},
         margin={"l": 30, "r": 30, "t": 40, "b": 110},
