@@ -10,6 +10,7 @@ class Base(DeclarativeBase):
 from models.criterio import Criterio
 from models.dominio import Dominio
 from models.evaluado import Evaluado
+from models.evaluacion import Evaluacion
 from models.empresa import Empresa
 from models.respuesta import Respuesta
 from models.resultado import Resultado
@@ -20,6 +21,7 @@ __all__ = [
     "Dominio",
     "Empresa",
     "Evaluado",
+    "Evaluacion",
     "Respuesta",
     "Resultado",
 ]

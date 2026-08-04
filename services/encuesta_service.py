@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime
+import re
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
@@ -36,6 +37,7 @@ def create_evaluado(
     session: Session,
     *,
     nombres: str,
+    correo: str,
     cargo: str | None = None,
     departamento: str | None = None,
     fecha: date | None = None,
@@ -43,8 +45,16 @@ def create_evaluado(
     """Register a questionnaire participant."""
     if not nombres.strip():
         raise ValueError("Los nombres del evaluado son obligatorios.")
+    normalized_email = _normalize_email(correo)
+    existing = session.scalar(select(Evaluado).where(Evaluado.correo == normalized_email))
+    if existing is not None:
+        raise ValueError(
+            "Ya existe una encuesta asociada a este correo electrónico. "
+            "Solicite al evaluador que la reinicie si necesita responderla nuevamente."
+        )
     evaluado = Evaluado(
         nombres=nombres.strip(),
+        correo=normalized_email,
         cargo=_clean_optional_text(cargo),
         departamento=_clean_optional_text(departamento),
         fecha=fecha or date.today(),
@@ -143,3 +153,11 @@ def _clean_optional_text(value: str | None) -> str | None:
         return None
     clean_value = value.strip()
     return clean_value or None
+
+
+def _normalize_email(value: str) -> str:
+    """Validate and normalize the unique participant email address."""
+    email = value.strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise ValueError("Ingrese un correo electrónico válido.")
+    return email

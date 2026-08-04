@@ -3,6 +3,7 @@
 import streamlit as st
 
 from components.cards import render_summary_card
+from components.access import require_admin
 from components.forms import render_empresa_form
 from config.database import get_db, init_db
 from services.empresa_service import create_empresa, get_empresa, update_empresa
@@ -13,6 +14,8 @@ def main() -> None:
     """Render the singleton company configuration workflow."""
     init_db()
     load_css()
+    if not require_admin():
+        st.stop()
     st.title("Empresa")
     st.caption("Configure los datos de la PYME que será evaluada.")
 

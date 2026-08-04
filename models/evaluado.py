@@ -20,6 +20,7 @@ class Evaluado(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     nombres: Mapped[str] = mapped_column(String(150), nullable=False)
+    correo: Mapped[str | None] = mapped_column(String(254), unique=True, index=True)
     cargo: Mapped[str | None] = mapped_column(String(120))
     departamento: Mapped[str | None] = mapped_column(String(120))
     fecha: Mapped[date] = mapped_column(Date, nullable=False, default=date.today)

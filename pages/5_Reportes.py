@@ -3,8 +3,9 @@
 import streamlit as st
 
 from components.cards import render_empty_state
+from components.access import require_admin
 from config.database import get_db, init_db
-from services.encuesta_service import list_evaluados
+from services.evaluacion_service import list_completed_evaluados
 from services.reporte_service import build_consolidated_report_data, build_csv_report, build_report_data
 from utils.export_excel import generate_consolidated_excel_report, generate_excel_report
 from utils.export_pdf import generate_consolidated_pdf_report, generate_pdf_report
@@ -15,6 +16,8 @@ def main() -> None:
     """Render download actions for PDF, Excel and CSV reports."""
     init_db()
     load_css()
+    if not require_admin():
+        st.stop()
     st.title("Reportes")
     st.caption("Descargue los resultados de una encuesta completa en PDF, Excel o CSV.")
 
@@ -58,7 +61,7 @@ def main() -> None:
     st.subheader("Reportes individuales")
 
     with get_db() as session:
-        evaluados = list_evaluados(session)
+        evaluados = list_completed_evaluados(session)
     if not evaluados:
         render_empty_state("No hay evaluados registrados para generar reportes.")
         return

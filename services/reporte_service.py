@@ -9,7 +9,7 @@ from statistics import pstdev
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models import Criterio, Dominio, Empresa, Evaluado, Respuesta
+from models import Criterio, Dominio, Empresa, Evaluacion, Evaluado, Respuesta
 from services.resultado_service import AssessmentResult, calcular_resultados
 from utils.constants import MATURITY_SCALE, clasificar_nivel
 
@@ -130,11 +130,25 @@ def build_consolidated_report_data(session: Session, objective: float = 3.0) -> 
         raise ValueError("El objetivo debe estar entre 0.0 y 5.0.")
 
     company = session.scalar(select(Empresa).order_by(Empresa.id).limit(1))
-    participants = tuple(session.scalars(select(Evaluado).order_by(Evaluado.id)))
+    all_participants = tuple(
+        session.scalars(
+            select(Evaluado)
+            .join(Evaluacion, Evaluacion.evaluado_id == Evaluado.id)
+            .order_by(Evaluado.id)
+        )
+    )
+    participants = tuple(
+        session.scalars(
+            select(Evaluado)
+            .join(Evaluacion, Evaluacion.evaluado_id == Evaluado.id)
+            .where(Evaluacion.estado == "completada")
+            .order_by(Evaluado.id)
+        )
+    )
     criteria = tuple(session.scalars(select(Criterio).order_by(Criterio.orden)))
     domains = tuple(session.scalars(select(Dominio).order_by(Dominio.orden)))
-    if not participants:
-        raise ValueError("No hay evaluados registrados para generar el reporte general.")
+    if not all_participants:
+        raise ValueError("No hay evaluaciones iniciadas para generar el reporte general.")
     if not criteria:
         raise ValueError("No hay criterios cargados en la matriz de madurez.")
 
@@ -189,9 +203,9 @@ def build_consolidated_report_data(session: Session, objective: float = 3.0) -> 
     return ConsolidatedReportData(
         company=company,
         generated_on=date.today(),
-        total_participants=len(participants),
+        total_participants=len(all_participants),
         completed_participants=len(completed),
-        pending_participants=len(participants) - len(completed),
+        pending_participants=len(all_participants) - len(completed),
         departments=departments,
         global_score=global_score,
         global_level=global_level,

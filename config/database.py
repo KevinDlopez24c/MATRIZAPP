@@ -4,7 +4,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -46,5 +46,20 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def init_db() -> None:
-    """Create registered tables; concrete models arrive in Etapa 1."""
+    """Create registered tables and apply lightweight local schema upgrades."""
     Base.metadata.create_all(bind=engine)
+    _upgrade_evaluado_email_column()
+
+
+def _upgrade_evaluado_email_column() -> None:
+    """Add the unique email column for existing local SQLite databases."""
+    inspector = inspect(engine)
+    if "evaluados" not in inspector.get_table_names():
+        return
+    column_names = {column["name"] for column in inspector.get_columns("evaluados")}
+    with engine.begin() as connection:
+        if "correo" not in column_names:
+            connection.execute(text("ALTER TABLE evaluados ADD COLUMN correo VARCHAR(254)"))
+        index_names = {index["name"] for index in inspect(engine).get_indexes("evaluados")}
+        if "ix_evaluados_correo" not in index_names:
+            connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_evaluados_correo ON evaluados (correo)"))

@@ -85,3 +85,26 @@ def create_domain_bar_chart(
         showlegend=False,
     )
     return figure
+
+
+def create_level_distribution_chart(distribution: tuple[tuple[str, int], ...]) -> go.Figure:
+    """Create a categorical bar chart of completed-assessment maturity levels."""
+    figure = go.Figure(
+        data=[
+            go.Bar(
+                x=[level for level, _ in distribution],
+                y=[count for _, count in distribution],
+                marker_color=SECONDARY_COLOR,
+            )
+        ]
+    )
+    figure.update_layout(
+        paper_bgcolor=CHART_BACKGROUND,
+        plot_bgcolor=CHART_BACKGROUND,
+        font={"color": CHART_TEXT},
+        yaxis={"title": "Cantidad de evaluados", "rangemode": "tozero", "gridcolor": GRID_COLOR},
+        xaxis={"title": None, "gridcolor": GRID_COLOR},
+        margin={"l": 40, "r": 30, "t": 30, "b": 70},
+        showlegend=False,
+    )
+    return figure

@@ -7,7 +7,7 @@ from openpyxl import load_workbook
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from models import Base, Criterio, Dominio, Empresa, Evaluado
+from models import Base, Criterio, Dominio, Empresa, Evaluacion, Evaluado
 from services.encuesta_service import save_respuesta
 from services.reporte_service import build_consolidated_report_data, build_csv_report, build_report_data
 from utils.export_excel import generate_consolidated_excel_report, generate_excel_report
@@ -70,7 +70,16 @@ class ReportExportTests(unittest.TestCase):
             first = Evaluado(nombres="Ana", departamento="Datos")
             second = Evaluado(nombres="Luis", departamento="Datos")
             pending = Evaluado(nombres="Eva", departamento="Ventas")
-            session.add_all([company, domain, first, second, pending])
+            session.add_all([
+                company,
+                domain,
+                first,
+                second,
+                pending,
+                Evaluacion(token_acceso="report-first", estado="completada", evaluado=first),
+                Evaluacion(token_acceso="report-second", estado="completada", evaluado=second),
+                Evaluacion(token_acceso="report-pending", estado="en_progreso", evaluado=pending),
+            ])
             session.flush()
             criterion = Criterio(
                 codigo="CAL-01", dominio_id=domain.id, nombre="Completitud",

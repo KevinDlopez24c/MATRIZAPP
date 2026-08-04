@@ -4,10 +4,11 @@ import pandas as pd
 import streamlit as st
 
 from components.cards import render_empty_state, render_kpi
+from components.access import require_admin
 from components.charts import create_domain_bar_chart, create_maturity_radar
 from config.database import get_db, init_db
 from services.dashboard_service import get_dashboard_data
-from services.encuesta_service import list_evaluados
+from services.evaluacion_service import list_completed_evaluados
 from utils.helpers import load_css
 
 
@@ -15,11 +16,13 @@ def main() -> None:
     """Render KPIs, charts, strengths, opportunities and recommendations."""
     init_db()
     load_css()
+    if not require_admin():
+        st.stop()
     st.title("Resultados de madurez")
     st.caption("Análisis ponderado basado en los criterios importados desde la matriz Excel.")
 
     with get_db() as session:
-        evaluados = list_evaluados(session)
+        evaluados = list_completed_evaluados(session)
     if not evaluados:
         render_empty_state("Registre un evaluado y complete su encuesta para ver resultados.")
         return

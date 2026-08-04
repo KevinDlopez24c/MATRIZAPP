@@ -46,6 +46,7 @@ def render_evaluado_form() -> tuple[bool, dict[str, object]]:
     """Render the participant form and return its submitted values."""
     with st.form("evaluado_form", clear_on_submit=True):
         nombres = st.text_input("Nombres completos *")
+        correo = st.text_input("Correo electrónico *", placeholder="nombre@empresa.com")
         first_column, second_column = st.columns(2)
         with first_column:
             cargo = st.text_input("Cargo")
@@ -56,6 +57,7 @@ def render_evaluado_form() -> tuple[bool, dict[str, object]]:
 
     return submitted, {
         "nombres": nombres,
+        "correo": correo,
         "cargo": cargo,
         "departamento": departamento,
         "fecha": fecha,

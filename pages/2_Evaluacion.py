@@ -1,66 +1,70 @@
-"""Participant registration page for a new assessment."""
+"""Administrator page for one-time survey invitations."""
 
 import streamlit as st
 
-from components.cards import render_empty_state, render_summary_card
-from components.forms import render_evaluado_form
+from components.access import require_admin
+from config.config import get_settings
 from config.database import get_db, init_db
-from services.encuesta_service import create_evaluado, eliminar_encuesta, list_evaluados
+from services.evaluacion_service import create_invitation, list_evaluations, reset_evaluation
 from utils.helpers import load_css
 
 
+def _survey_url(token: str) -> str:
+    """Build the public link using the deployment URL from configuration."""
+    return f"{get_settings().public_base_url.rstrip('/')}/Encuesta?token={token}"
+
+
 def main() -> None:
-    """Render participant registration and the current participant list."""
+    """Create and reset one-time public survey links."""
     init_db()
     load_css()
-    st.title("Nueva evaluación")
-    st.caption("Registre a la persona que responderá la encuesta de madurez.")
+    if not require_admin():
+        st.stop()
 
-    submitted, form_data = render_evaluado_form()
-    if submitted:
-        try:
-            with get_db() as session:
-                create_evaluado(session, **form_data)
-        except ValueError as error:
-            st.error(str(error))
-        else:
-            st.success("Evaluado registrado correctamente.")
-            st.rerun()
+    st.title("Gestionar evaluaciones")
+    st.caption("Cree un enlace por persona. Cada enlace permite una sola encuesta finalizada.")
+
+    if st.button("Generar enlace único de encuesta", type="primary"):
+        with get_db() as session:
+            invitation = create_invitation(session)
+        st.success("Enlace creado. Compártalo con un único evaluado.")
+        st.code(_survey_url(invitation.token_acceso))
 
     with get_db() as session:
-        evaluados = list_evaluados(session)
+        evaluations = list_evaluations(session)
 
-    st.subheader("Evaluados registrados")
-    if not evaluados:
-        render_empty_state("Aún no hay evaluados registrados.")
+    st.subheader("Enlaces de encuesta")
+    if not evaluations:
+        st.info("Aún no se han creado enlaces de encuesta.")
         return
 
-    for evaluado in evaluados:
-        render_summary_card(
-            evaluado.nombres,
-            evaluado.cargo or "Sin cargo registrado",
-            f"{evaluado.departamento or 'Sin departamento'} · {evaluado.fecha:%d/%m/%Y}",
-        )
-        with st.expander(f"Gestionar encuesta de {evaluado.nombres}"):
+    for evaluation in evaluations:
+        participant = evaluation.evaluado
+        label = participant.nombres if participant else "Pendiente de ser respondida"
+        state = evaluation.estado.replace("_", " ").title()
+        with st.expander(f"{label} · Estado: {state}"):
+            st.code(_survey_url(evaluation.token_acceso))
+            if participant:
+                st.caption(
+                    f"Cargo: {participant.cargo or 'No registrado'} · "
+                    f"Departamento: {participant.departamento or 'No registrado'}"
+                )
             st.caption(
-                "Esta acción elimina las respuestas y resultados de la encuesta, "
-                "pero conserva los datos del evaluado para que pueda responderla otra vez."
+                "Al reiniciar se eliminan los datos, respuestas y resultados actuales. "
+                "El enlace anterior dejará de funcionar y se generará uno nuevo."
             )
-            confirmation = st.checkbox(
-                "Confirmo que deseo eliminar esta encuesta.",
-                key=f"confirm_delete_survey_{evaluado.id}",
+            confirmed = st.checkbox(
+                "Confirmo que deseo reiniciar esta encuesta.",
+                key=f"confirm_reset_survey_{evaluation.id}",
             )
             if st.button(
-                "Eliminar encuesta y reiniciar",
-                key=f"delete_survey_{evaluado.id}",
-                disabled=not confirmation,
+                "Reiniciar y generar nuevo enlace",
+                key=f"reset_survey_{evaluation.id}",
+                disabled=not confirmed,
             ):
                 with get_db() as session:
-                    deletion = eliminar_encuesta(session, evaluado.id)
-                st.success(
-                    "Encuesta eliminada: "
-                    f"{deletion.answers_deleted} respuestas y {deletion.results_deleted} resultados removidos."
-                )
+                    reset_evaluation(session, evaluation.id)
+                st.success("Encuesta reiniciada. Actualice esta página para ver y copiar el nuevo enlace.")
                 st.rerun()
 
 

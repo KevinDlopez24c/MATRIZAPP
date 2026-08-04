@@ -59,7 +59,12 @@ class ServiceTests(unittest.TestCase):
 
     def test_answer_autosave_updates_instead_of_duplicating(self) -> None:
         """Saving the same answer again must update it and preserve uniqueness."""
-        participant = create_evaluado(self.session, nombres="Ana Pérez", fecha=date.today())
+        participant = create_evaluado(
+            self.session,
+            nombres="Ana Pérez",
+            correo="ana@example.com",
+            fecha=date.today(),
+        )
         self.session.commit()
         first_answer = save_respuesta(
             self.session,
@@ -84,9 +89,29 @@ class ServiceTests(unittest.TestCase):
         self.assertEqual(progress.total_criteria, 1)
         self.assertEqual(progress.percentage, 100.0)
 
+    def test_participant_email_is_unique_without_case_sensitivity(self) -> None:
+        """The same email cannot open two surveys through different invitation links."""
+        create_evaluado(
+            self.session,
+            nombres="Ana Pérez",
+            correo="Ana.Perez@Empresa.com",
+        )
+        self.session.commit()
+
+        with self.assertRaisesRegex(ValueError, "Ya existe una encuesta"):
+            create_evaluado(
+                self.session,
+                nombres="Ana María Pérez",
+                correo="ana.perez@empresa.com",
+            )
+
     def test_delete_survey_keeps_participant_ready_for_a_repeat(self) -> None:
         """Resetting an assessment removes answers/results but retains the participant."""
-        participant = create_evaluado(self.session, nombres="Luis Gómez")
+        participant = create_evaluado(
+            self.session,
+            nombres="Luis Gómez",
+            correo="luis@example.com",
+        )
         self.session.flush()
         save_respuesta(
             self.session,

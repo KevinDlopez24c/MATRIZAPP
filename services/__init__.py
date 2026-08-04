@@ -13,6 +13,13 @@ from services.encuesta_service import (
 )
 from services.resultado_service import calcular_resultados, calcular_y_guardar_resultados
 from services.dashboard_service import get_dashboard_data
+from services.dashboard_general_service import get_general_dashboard_data
+from services.evaluacion_service import (
+    create_invitation,
+    list_completed_evaluados,
+    list_evaluations,
+    reset_evaluation,
+)
 from services.reporte_service import build_csv_report, build_report_data
 
 __all__ = [
@@ -29,6 +36,11 @@ __all__ = [
     "calcular_resultados",
     "calcular_y_guardar_resultados",
     "get_dashboard_data",
+    "get_general_dashboard_data",
+    "create_invitation",
+    "list_completed_evaluados",
+    "list_evaluations",
+    "reset_evaluation",
     "build_csv_report",
     "build_report_data",
     "update_empresa",
