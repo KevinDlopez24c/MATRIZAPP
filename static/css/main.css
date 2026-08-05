@@ -204,6 +204,13 @@
   border-radius: 10px;
 }
 
+/* Preserve each alert background while keeping its message readable. */
+[data-testid="stMain"] .stAlert p,
+[data-testid="stMain"] .stAlert [data-testid="stMarkdownContainer"] {
+  color: var(--primary) !important;
+  -webkit-text-fill-color: var(--primary) !important;
+}
+
 [data-testid="stMain"] [data-testid="stExpander"] {
   background: #FFFFFF;
   border: 1px solid #D7E5F5;

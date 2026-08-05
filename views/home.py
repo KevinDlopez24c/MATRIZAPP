@@ -1,14 +1,21 @@
 """Public home page for DataGob Score."""
 
+from pathlib import Path
+
 import streamlit as st
 
 from utils.helpers import load_css
 
 
+LOGO_PATH = Path("static/images/DataGob-Score-logo.jpeg")
+
+
 def main() -> None:
     """Render the platform's main presentation page."""
     load_css()
-    st.title("Evalúa y mejora tu gobierno de datos")
+    if LOGO_PATH.is_file():
+        st.image(str(LOGO_PATH), width=220)
+    st.title("DataGob Score")
     st.markdown(
         '<p class="page-intro">Plataforma de encuestas basada en Matriz de Madurez</p>',
         unsafe_allow_html=True,
